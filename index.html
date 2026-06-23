@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Proof — Test the design, not just the words. Learn from every send, inside Adobe Express.</title>
+<meta name="description" content="An Adobe Express add-on that turns a finished design into a test, predicts what will work before the send, and writes the lesson back onto the canvas afterward — closing the loop inside Express." />
+<meta name="author" content="Areeb Abdul Ghani" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Proof — Test the design, not just the words." />
+<meta property="og:description" content="Predict what will work before the send and learn from every send, inside Adobe Express. The closed loop between a design decision and the result it produced." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%2334d399'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --accent: #0e9f6e;
+    --accent-bright: #34d399;
+    --accent-soft: #e9faf3;
+    --ink: #0b0d12;
+    --body: #3a3f4a;
+    --muted: #8a8f9c;
+    --line: #e7e8ec;
+    --line-soft: #f0f1f4;
+    --bg: #ffffff;
+    --bg-tint: #fafbfc;
+    --dark: #11161a;
+    --max: 1080px;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--body); background: var(--bg); line-height: 1.6;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  ::selection { background: var(--accent); color: #fff; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--accent); font-weight: 500;
+  }
+  h1, h2, h3 { color: var(--ink); letter-spacing: -0.02em; line-height: 1.12; font-weight: 700; }
+
+  /* ===== NAV ===== */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(17,22,26,0.78);
+    backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .nav-inner { max-width: var(--max); margin: 0 auto; padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; color: #fff; font-size: 17px; letter-spacing: -0.03em; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-bright); box-shadow: 0 0 0 4px rgba(52,211,153,0.18); }
+  .nav-links { display: flex; gap: 30px; align-items: center; }
+  .nav-links a { font-size: 14px; color: rgba(255,255,255,0.6); font-weight: 500; transition: color .15s; }
+  .nav-links a:hover { color: #fff; }
+  .nav-cta { background: #fff; color: var(--ink) !important; padding: 9px 16px; border-radius: 8px; font-size: 13.5px; font-weight: 600; transition: transform .15s, background .15s, color .15s; }
+  .nav-cta:hover { background: var(--accent-bright); color: var(--ink) !important; transform: translateY(-1px); }
+  @media (max-width: 760px) { .nav-links a:not(.nav-cta) { display: none; } }
+
+  /* ===== HERO (DARK) ===== */
+  .hero { background: var(--dark); color: #fff; padding: 104px 0 64px; position: relative; overflow: hidden; }
+  .hero::before {
+    content: ''; position: absolute; top: -260px; right: -120px; width: 760px; height: 760px; pointer-events: none;
+    background: radial-gradient(circle at center, rgba(52,211,153,0.18), transparent 62%);
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: -300px; left: -160px; width: 620px; height: 620px; pointer-events: none;
+    background: radial-gradient(circle at center, rgba(14,159,110,0.16), transparent 62%);
+  }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero-top { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-bottom: 64px; }
+  .hero-top .l { color: var(--accent-bright); border-bottom: 2px solid var(--accent-bright); padding-bottom: 6px; }
+  .hero-top .r { text-align: right; line-height: 1.8; }
+  .wordmark { font-size: clamp(76px, 16vw, 168px); font-weight: 900; letter-spacing: -0.05em; color: #fff; line-height: 0.9; margin-bottom: 28px; }
+  .hero p.lede { font-size: clamp(19px, 2.4vw, 27px); max-width: 24ch; color: #e7e9f0; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; }
+  .hero .usecase { margin-top: 26px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-bright); }
+  .hero-actions { display: flex; gap: 14px; margin-top: 40px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 10px; font-size: 15px; font-weight: 600; transition: transform .15s, box-shadow .15s, background .15s, border-color .15s; }
+  .btn-primary { background: var(--accent-bright); color: var(--ink); box-shadow: 0 8px 28px -8px rgba(52,211,153,0.6); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -10px rgba(52,211,153,0.7); }
+  .btn-ghost { border: 1px solid rgba(255,255,255,0.22); color: #fff; }
+  .btn-ghost:hover { border-color: #fff; transform: translateY(-2px); }
+
+  /* PIPELINE (loop) */
+  .pipeline { display: flex; align-items: center; gap: 0; margin-top: 72px; padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); flex-wrap: wrap; }
+  .pl { display: flex; align-items: center; gap: 14px; }
+  .pl .step-n { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-bright); }
+  .pl .step-t { font-weight: 600; color: #fff; font-size: 15px; }
+  .pl .arrow { color: rgba(255,255,255,0.3); margin: 0 18px; font-size: 14px; }
+  .pl .arrow.loop { color: var(--accent-bright); }
+  @media (max-width: 760px) { .pipeline { gap: 10px 0; } .pl .arrow { margin: 0 10px; } }
+
+  /* ===== SECTION ===== */
+  section { padding: 84px 0; }
+  .sec-head { max-width: 64ch; margin-bottom: 48px; }
+  .sec-head .mono { display: block; margin-bottom: 16px; }
+  .sec-head h2 { font-size: clamp(28px, 4vw, 42px); font-weight: 800; margin-bottom: 18px; }
+  .sec-head p { font-size: 17px; color: var(--body); max-width: 60ch; }
+  .tint { background: var(--bg-tint); border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+  .prose p { font-size: 16.5px; color: var(--body); max-width: 70ch; margin-bottom: 18px; }
+  .prose strong { color: var(--ink); }
+
+  /* ===== STATS ===== */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 44px; }
+  @media (max-width: 700px) { .stats { grid-template-columns: 1fr; } }
+  .stat { border: 1px solid var(--line); border-radius: 12px; padding: 28px; background: #fff; transition: transform .18s, border-color .18s; }
+  .stat:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .stat .big { font-size: 42px; font-weight: 800; color: var(--accent); letter-spacing: -0.03em; line-height: 1; margin-bottom: 12px; }
+  .stat p { font-size: 14.5px; color: var(--body); }
+  .stat .src { display: block; margin-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  /* ===== STEPS ===== */
+  .steps { display: grid; gap: 0; }
+  .step { display: grid; grid-template-columns: 60px 200px 1fr; gap: 24px; padding: 28px 6px; border-top: 1px solid var(--line); align-items: start; transition: background .15s; }
+  .step:last-child { border-bottom: 1px solid var(--line); }
+  .step:hover { background: var(--bg-tint); }
+  .step .num { font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--accent); font-weight: 500; }
+  .step .st { font-weight: 700; color: var(--ink); font-size: 18px; }
+  .step .sd { color: var(--body); font-size: 15.5px; }
+  @media (max-width: 680px) { .step { grid-template-columns: 44px 1fr; } .step .sd { grid-column: 2; } }
+
+  /* ===== ARCHITECTURE ===== */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 8px; align-items: stretch; }
+  @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
+  .panel { border: 1px solid var(--line); border-radius: var(--radius); padding: 30px; }
+  .panel h3 { font-size: 18px; margin-bottom: 14px; }
+  .panel p { font-size: 15px; color: var(--body); }
+  .stamp { background: #0b0d12; color: #d7dae2; border-radius: var(--radius); padding: 26px 28px; font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 2; }
+  .stamp .cmt { color: #6b7280; }
+  .stamp .row { display: flex; justify-content: space-between; gap: 20px; }
+  .stamp .k { color: #6b7280; }
+  .stamp .v { color: #5fe3aa; }
+  .stamp .v.hl { color: #fff; }
+
+  .capgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
+  @media (max-width: 760px) { .capgrid { grid-template-columns: 1fr; } }
+  .capcard { border: 1px solid var(--line); border-radius: 12px; padding: 24px; background: #fff; }
+  .capcard .ck { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 12px; }
+  .capcard h3 { font-size: 16px; margin-bottom: 8px; }
+  .capcard p { font-size: 14px; color: var(--body); }
+
+  /* ===== DIFFERENT — compare ===== */
+  .compare { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .compare > div { padding: 24px; border-right: 1px solid var(--line); background: var(--bg-tint); }
+  .compare > div:last-child { border-right: none; }
+  .compare > div.win { background: linear-gradient(180deg, var(--accent-soft), #fff); }
+  .compare .ct { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .compare .win .ct { color: var(--accent); }
+  .compare h3 { font-size: 15.5px; margin-bottom: 9px; }
+  .compare p { font-size: 13.5px; color: var(--body); }
+  @media (max-width: 760px) { .compare { grid-template-columns: 1fr; } .compare > div { border-right: none; border-bottom: 1px solid var(--line); } .compare > div:last-child { border-bottom: none; } }
+
+  .callout { margin-top: 40px; border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 24px 28px; border-radius: 0 12px 12px 0; font-size: 16px; color: var(--ink); max-width: 72ch; }
+
+  /* ===== PRICING ===== */
+  .tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+  @media (max-width: 700px) { .tiers { grid-template-columns: 1fr; } }
+  .tier { border: 1px solid var(--line); border-radius: var(--radius); padding: 32px; background: #fff; display: flex; flex-direction: column; }
+  .tier.feature { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 20px 50px -28px rgba(14,159,110,0.4); position: relative; }
+  .tier.feature::after { content: 'THE FULL LOOP'; position: absolute; top: -11px; left: 32px; background: var(--accent); color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; padding: 4px 10px; border-radius: 100px; }
+  .tier h3 { font-size: 23px; margin-bottom: 4px; }
+  .tier .ptag { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; margin-bottom: 22px; }
+  .tier ul { list-style: none; display: grid; gap: 0; }
+  .tier li { font-size: 14.5px; color: var(--body); padding: 13px 0; border-top: 1px solid var(--line-soft); display: flex; gap: 10px; align-items: flex-start; }
+  .tier li::before { content: '→'; color: var(--accent); font-weight: 700; }
+
+  /* ===== STATUS ===== */
+  .statusbar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 44px; }
+  @media (max-width: 700px) { .statusbar { grid-template-columns: 1fr; } }
+  .statcard { border: 1px solid var(--line); border-radius: 12px; padding: 24px; background: #fff; }
+  .statcard .sk { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 10px; }
+  .statcard .sv { font-size: 17px; color: var(--ink); font-weight: 700; }
+  .statcard p { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+
+  /* ===== ABOUT ===== */
+  .about { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: start; }
+  @media (max-width: 760px) { .about { grid-template-columns: 1fr; gap: 28px; } }
+  .about .who h3 { font-size: 26px; margin-bottom: 4px; }
+  .about .who .role { color: var(--accent); font-weight: 600; font-size: 15px; margin-bottom: 22px; }
+  .about .who .links { display: grid; gap: 0; }
+  .about .who .links a { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; transition: color .15s; }
+  .about .who .links a:last-child { border-bottom: 1px solid var(--line); }
+  .about .who .links a:hover { color: var(--accent); }
+  .about .who .links .lk { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .about .bio p { font-size: 16px; color: var(--body); margin-bottom: 18px; }
+
+  /* ===== CTA ===== */
+  .cta { background: var(--dark); color: #fff; text-align: center; padding: 104px 0; position: relative; overflow: hidden; }
+  .cta::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 800px; height: 500px; background: radial-gradient(ellipse at center, rgba(52,211,153,0.16), transparent 65%); pointer-events: none; }
+  .cta .wrap { position: relative; z-index: 1; }
+  .cta h2 { color: #fff; font-size: clamp(30px, 4.6vw, 50px); font-weight: 800; max-width: 18ch; margin: 0 auto 22px; }
+  .cta p { font-size: 18px; color: rgba(255,255,255,0.75); max-width: 52ch; margin: 0 auto 34px; }
+
+  /* ===== FOOTER ===== */
+  footer { background: var(--dark); border-top: 1px solid rgba(255,255,255,0.08); padding: 40px 0; }
+  .foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .foot .brand { font-size: 16px; }
+  .foot .fm { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="brand" href="#top"><span class="dot"></span> Proof</a>
+    <div class="nav-links">
+      <a href="#problem">The problem</a>
+      <a href="#how">What it does</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#different">Why it wins</a>
+      <a href="#about">About</a>
+      <a class="nav-cta" href="mailto:areebghani359@gmail.com">Get in touch</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <span class="l">Whitepaper</span>
+      <span class="r">Adobe Express Add-on<br>Adobe Fund for Design</span>
+    </div>
+    <div class="wordmark">Proof</div>
+    <p class="lede">Test the design, not just the words. Predict what will work, and learn from every send — inside Adobe Express.</p>
+    <div class="usecase">Use case: Export as Email, Newsletters, or HTML</div>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#how">See the loop →</a>
+      <a class="btn btn-ghost" href="#different">Why it's different</a>
+    </div>
+    <div class="pipeline">
+      <div class="pl"><span class="step-n">01</span><span class="step-t">Read</span></div>
+      <span class="arrow">→</span>
+      <div class="pl"><span class="step-n">02</span><span class="step-t">Generate</span></div>
+      <span class="arrow">→</span>
+      <div class="pl"><span class="step-n">03</span><span class="step-t">Predict</span></div>
+      <span class="arrow">→</span>
+      <div class="pl"><span class="step-n">04</span><span class="step-t">Send</span></div>
+      <span class="arrow">→</span>
+      <div class="pl"><span class="step-n">05</span><span class="step-t">Learn</span></div>
+      <span class="arrow loop">↺</span>
+    </div>
+  </div>
+</header>
+
+<!-- THE PROBLEM -->
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="mono">01 / The problem</span>
+      <h2>Marketers have a proof problem, not a design problem.</h2>
+      <p>A marketer makes a beautiful email in Adobe Express, sends it, and never learns which decisions earned the clicks. The hero image, the call to action, the layout, the order of the blocks — all of it was a choice, and almost none of it gets measured. So next week the same guesses get made again.</p>
+    </div>
+    <div class="prose reveal">
+      <p>The tools that could answer the question live somewhere most of these people will never go. Performance testing sits inside large enterprise marketing platforms, behind logins and budgets the average Express team does not have — and even there, the answer comes back as a dashboard or a brief. <strong>The insight never reaches the place where the design was actually made.</strong></p>
+    </div>
+    <div class="stats reveal">
+      <div class="stat"><div class="big">$100s</div><p>The cost of producing a single marketing email — often days of work — which is why most teams only ever test a subject line.</p><span class="src">Industry benchmarks</span></div>
+      <div class="stat"><div class="big">+89%</div><p>Revenue lift when a behavior-driven call to action beat the static version, in one widely reported retail program.</p><span class="src">Retail case study</span></div>
+      <div class="stat"><div class="big">+34%</div><p>Revenue lift from a layout change on its own. The design is where much of the lift hides — and almost no one tests it.</p><span class="src">Retail case study</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT PROOF DOES -->
+<section id="how" class="tint">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="mono">02 / What Proof does</span>
+      <h2>Close the loop inside Express.</h2>
+      <p>Proof is an add-on that lives inside Adobe Express. It turns a finished design into a test, predicts what will work before the send, and brings the result back onto the canvas afterward. Five things happen in the loop.</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><div class="num">01</div><div class="st">Read</div><div class="sd">Proof reads the current design through the Express Document API and understands its real structure — the hero, the call to action, the layout, the hierarchy, and the order of the blocks.</div></div>
+      <div class="step"><div class="num">02</div><div class="st">Generate</div><div class="sd">It produces a small, disciplined set of variants, each changing one design decision at a time and each tagged with a clear hypothesis. The work that normally costs hundreds of dollars and days of effort happens in seconds, on the canvas.</div></div>
+      <div class="step"><div class="num">03</div><div class="st">Predict</div><div class="sd">Connect an email platform once. Proof reads the brand's own past results and audience signals through that connection and scores each variant against what has actually worked before — so only the versions worth the audience get sent.</div></div>
+      <div class="step"><div class="num">04</div><div class="st">Send</div><div class="sd">The chosen variants go out through the platform the team already uses, and Proof keeps track of which design decision each one carried.</div></div>
+      <div class="step"><div class="num">05</div><div class="st">Learn</div><div class="sd">After the campaign, Proof reads the results back, ties them to the specific decisions it tagged, and writes the lesson onto the next design in Express. Not a report — a sharper starting point.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="mono">03 / The architecture</span>
+      <h2>Built to read the design and the results.</h2>
+      <p>Proof reads and writes the design through the Express Document API. As it generates each variant, it marks exactly what changed using the design's own metadata, so every variant carries its hypothesis with it. That tagging is what makes real attribution possible later.</p>
+    </div>
+
+    <div class="capgrid reveal">
+      <div class="capcard"><div class="ck">Tagging</div><h3>Hypothesis in the metadata</h3><p>Every variant is marked with the one decision it changed, using the design's own metadata — so attribution is possible later.</p></div>
+      <div class="capcard"><div class="ck">MCP layer</div><h3>One consistent connection</h3><p>HubSpot, Klaviyo, Marketo, and Mailchimp now expose standardized access, so Proof reads real outcomes through one layer — not a dozen brittle integrations.</p></div>
+      <div class="capcard"><div class="ck">Backend</div><h3>Predict, then attribute</h3><p>Before a send, it scores variants against the brand's history. After, it ingests results and attributes the lift to the tagged decisions.</p></div>
+    </div>
+
+    <div class="split reveal" style="margin-top:40px">
+      <div class="panel">
+        <h3>The closed loop, end to end</h3>
+        <p>The connection to a brand's data runs on a server built on the Model Context Protocol, with authorization over the standard OAuth flow. Prediction and attribution run on Proof's backend, called from inside the Express sandbox — and the recommendation is written back onto the canvas, where the next design begins.</p>
+      </div>
+      <div class="stamp">
+        <div class="cmt">// variant · tagged decision</div>
+        <div class="row"><span class="k">variant</span><span class="v">cta_behavior</span></div>
+        <div class="row"><span class="k">changed</span><span class="v">call_to_action</span></div>
+        <div class="row"><span class="k">hypothesis</span><span class="v">higher_ctr</span></div>
+        <div class="row"><span class="k">predicted</span><span class="v">+12% vs base</span></div>
+        <div class="row"><span class="k">measured</span><span class="v hl">+89% revenue</span></div>
+      </div>
+    </div>
+
+    <div class="callout reveal">
+      None of this is speculative. The path has been validated against the Document API, the OAuth flow, and the sandbox model — and the connector standard Proof relies on is already shipping across the major marketing platforms.
+    </div>
+  </div>
+</section>
+
+<!-- DIFFERENT -->
+<section id="different" class="tint">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="mono">04 / What makes it different</span>
+      <h2>Nobody else tests the design, and nobody closes the loop.</h2>
+      <p>The tools that optimize email today all work around the design, not on it. Every one is useful — and not one touches the visual design, where a large share of the real lift sits.</p>
+    </div>
+    <div class="compare reveal">
+      <div>
+        <div class="ct">Phrasee, Persado</div>
+        <h3>Optimize the words</h3>
+        <p>The language and the subject line — never the canvas, never the layout.</p>
+      </div>
+      <div>
+        <div class="ct">Seventh Sense</div>
+        <h3>Optimize the timing</h3>
+        <p>The send time. Useful, but blind to what the email actually looks like.</p>
+      </div>
+      <div>
+        <div class="ct">Litmus, Email on Acid</div>
+        <h3>Test the rendering</h3>
+        <p>Whether it renders and lands in the inbox — not whether the design performs.</p>
+      </div>
+      <div class="win">
+        <div class="ct">Proof</div>
+        <h3>Tests the design, closes the loop</h3>
+        <p>Reads a brand's own results and writes the lesson back onto the next design, inside Express.</p>
+      </div>
+    </div>
+    <p style="margin-top:28px;max-width:72ch;font-size:16px" class="reveal">Proof owns something no one else can reach: the link between a specific design decision in Express and the real result it produced, built up campaign after campaign. A subject-line tool cannot see the canvas. A rendering tool cannot see performance. An enterprise cloud cannot see the people designing in Express. <strong style="color:var(--ink)">Proof sits where all three meet — and that position grows stronger with every send.</strong></p>
+  </div>
+</section>
+
+<!-- WHY IT MATTERS + BUSINESS -->
+<section id="business">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="mono">05 / Why it matters</span>
+      <h2>Good for the user, and good for Adobe's business.</h2>
+      <p>Express is where the design gets made, but today it has no memory — it cannot tell a marketer which of their hundred emails worked, or why. Proof gives Express that missing sense, and turns it from a place where creative is made into a place where creative is <em>proven</em>. For the teams that grow into Adobe's enterprise products, it is a natural front door rather than a competitor.</p>
+    </div>
+    <div class="tiers reveal">
+      <div class="tier">
+        <h3>Free</h3>
+        <div class="ptag">Get hooked on the loop</div>
+        <ul>
+          <li>Generate a set of design variants from any Express design</li>
+          <li>See them on the canvas instantly</li>
+          <li>A limited number of campaigns tracked</li>
+        </ul>
+      </div>
+      <div class="tier feature">
+        <h3>Paid</h3>
+        <div class="ptag">Monthly subscription + credits</div>
+        <ul>
+          <li>Live connections to email &amp; CRM platforms</li>
+          <li>Pre-send prediction against the brand's own data</li>
+          <li>Post-send attribution and learning</li>
+          <li>Tracking across unlimited campaigns</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:30px;max-width:72ch;font-size:16px" class="reveal">Leading with free is deliberate, because the product gets better the more it is used. Every campaign teaches it more, so adoption matters more than charging on day one.</p>
+  </div>
+</section>
+
+<!-- STATUS + ABOUT -->
+<section id="about" class="tint">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="mono">06 / Status &amp; contact</span>
+      <h2>Where Proof stands.</h2>
+    </div>
+    <div class="statusbar reveal">
+      <div class="statcard"><div class="sk">Stage</div><div class="sv">Prototype</div><p>Independent, self-funded, built specifically for Adobe Express.</p></div>
+      <div class="statcard"><div class="sk">First public beta</div><div class="sv">August 2026</div><p>On-canvas variant generation, hypothesis tagging &amp; pre-send prediction.</p></div>
+      <div class="statcard"><div class="sk">Then</div><div class="sv">The full loop</div><p>Post-send attribution and the wider set of platform connections follow.</p></div>
+    </div>
+    <div class="about">
+      <div class="who reveal">
+        <h3>Areeb Abdul Ghani</h3>
+        <div class="role">Independent founder &amp; engineer</div>
+        <div class="links">
+          <a href="mailto:areebghani359@gmail.com"><span class="lk">Email</span><span>areebghani359@gmail.com</span></a>
+          <a href="https://linkedin.com/in/areeb-abdul-ghani-aaa46a1b7" target="_blank" rel="noopener"><span class="lk">LinkedIn</span><span>/in/areeb-abdul-ghani</span></a>
+          <a href="https://x.com/AreebAbdulGhan1" target="_blank" rel="noopener"><span class="lk">X</span><span>@AreebAbdulGhan1</span></a>
+          <a href="https://github.com/AreebAbdulGhani" target="_blank" rel="noopener"><span class="lk">GitHub</span><span>/AreebAbdulGhani</span></a>
+        </div>
+      </div>
+      <div class="bio reveal">
+        <p>Proof is built by Areeb Abdul Ghani, an independent founder and engineer with seven years of deep experience across systems, AI, and infrastructure. I build every product from the user experience first, with the business case and the real-world use case sitting right beside it.</p>
+        <p>I care as much about whether something earns its place in real work as I do about whether it is well built. Proof comes straight out of that.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="wrap reveal">
+    <h2>Turn Express from where creative is made into where creative is proven.</h2>
+    <p>Give Express a memory — the link between a design decision and the result it produced.</p>
+    <a class="btn btn-primary" href="mailto:areebghani359@gmail.com">Get in touch →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top" style="color:#fff"><span class="dot"></span> Proof</a>
+    <span class="fm">Proposal for the Adobe Fund for Design · Export as Email · 2026</span>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
